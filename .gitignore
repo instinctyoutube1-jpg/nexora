@@ -1,0 +1,15 @@
+# إعداداتك وتوكناتك — عمرها ما تطلع على الريبو
+config.json
+app/.env
+app/.nexora_state.json
+app/.nexora_route.json
+app/.nexora_voice.json
+app/.nexora_translate.json
+app/nexora_files/
+
+# حاجات بتتولد لوحدها
+logs/
+backups/
+__pycache__/
+*.py[cod]
+.pytest_cache/
