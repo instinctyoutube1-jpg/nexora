@@ -56,8 +56,7 @@ Write-Log '--- بداية فحص التحديث ---'
 $ConfigPath = Join-Path $Root 'config.json'
 if (-not (Test-Path -LiteralPath $ConfigPath)) {
     Copy-Item -LiteralPath (Join-Path $Root 'config.example.json') -Destination $ConfigPath -Force
-    Write-Log 'مفيش config.json، عملتلك واحد من config.example.json. افتحه وحط التوكن بتاع GitHub وبعدين شغّلني تاني.' 'WARN'
-    exit 1
+    Write-Log 'مفيش config.json، عملتلك واحد من config.example.json (الريبو عام، مش محتاج توكن).' 'WARN'
 }
 
 $Config = Read-JsonFile $ConfigPath
@@ -98,7 +97,7 @@ try {
     $RemoteVersion = "$(($text | ConvertFrom-Json).version)".Trim()
 } catch {
     Write-Log "مقدرتش أقرا version.json من GitHub: $($_.Exception.Message)" 'ERROR'
-    if (-not $Token) { Write-Log 'لو الريبو خاص (private) لازم تحط التوكن في config.json.' 'WARN' }
+    if (-not $Token) { Write-Log 'لو الريبو اتحول لخاص (private) لازم تحط توكن قراءة في config.json.' 'WARN' }
     exit 1
 }
 
