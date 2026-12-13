@@ -248,7 +248,7 @@ class ConversationTests(unittest.TestCase):
                 "actions": [
                     {
                         "tool": "write_file",
-                        "args": {"path": "C:/Users/mostafa/secret.txt", "content": "x"},
+                        "args": {"path": "C:/Users/user/secret.txt", "content": "x"},
                     }
                 ],
             },
