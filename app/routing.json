@@ -1,0 +1,122 @@
+{
+  "enabled": true,
+  "default_kind": "chat",
+  "cool_minutes": 20,
+  "role_kinds": {
+    "general": "",
+    "researcher": "analysis",
+    "coder": "code",
+    "engineer": "code",
+    "italian": "language",
+    "creator": "creative",
+    "designer": "creative",
+    "work": "creative",
+    "secretary": "chat",
+    "gym": "chat",
+    "downloader": "chat"
+  },
+  "routes": {
+    "code": {
+      "label": "كود",
+      "why": "أقوى موديل مجاني في الكود والتعديل",
+      "candidates": [
+        {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash"
+        },
+        {
+          "provider": "zai",
+          "model": "glm-4.7-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": ""
+        },
+        {
+          "provider": "cohere",
+          "model": ""
+        }
+      ]
+    },
+    "language": {
+      "label": "إيطالي/ترجمة",
+      "why": "أحسن موديل في الترجمة والتصحيح",
+      "candidates": [
+        {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash"
+        },
+        {
+          "provider": "cohere",
+          "model": "command-a-plus-05-2026"
+        },
+        {
+          "provider": "zai",
+          "model": "glm-4.7-flash"
+        }
+      ]
+    },
+    "analysis": {
+      "label": "تحليل طويل",
+      "why": "أقوى موديل في التحليل والنصوص الطويلة",
+      "candidates": [
+        {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash"
+        },
+        {
+          "provider": "cohere",
+          "model": "command-a-plus-05-2026"
+        },
+        {
+          "provider": "openrouter",
+          "model": ""
+        },
+        {
+          "provider": "zai",
+          "model": "glm-4.7-flash"
+        }
+      ]
+    },
+    "creative": {
+      "label": "إبداع",
+      "why": "أحسن موديل في الكتابة والأفكار",
+      "candidates": [
+        {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": ""
+        },
+        {
+          "provider": "zai",
+          "model": "glm-4.7-flash"
+        }
+      ]
+    },
+    "chat": {
+      "label": "محادثة سريعة",
+      "why": "أسرع وأرخص رد للكلام السريع",
+      "candidates": [
+        {
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite"
+        },
+        {
+          "provider": "zai",
+          "model": "glm-4.5-flash"
+        },
+        {
+          "provider": "cohere",
+          "model": "command-r7b-12-2024"
+        },
+        {
+          "provider": "openrouter",
+          "model": ""
+        }
+      ]
+    }
+  }
+}
