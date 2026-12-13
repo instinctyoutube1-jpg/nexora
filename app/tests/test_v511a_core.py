@@ -104,7 +104,7 @@ class UrlSafetyTests(unittest.TestCase):
 
     def test_file_and_other_schemes_are_refused(self):
         for url in (
-            "file:///C:/Users/mostafa/notes.txt",
+            "file:///C:/Users/user/notes.txt",
             "file:///etc/passwd",
             "ftp://example.com/x.zip",
             "javascript:alert(1)",
@@ -172,7 +172,7 @@ class UrlSafetyTests(unittest.TestCase):
                 raise AssertionError("مفيش اتصال المفروض يحصل")
 
         for url in (
-            "file:///C:/Users/mostafa/notes.txt",
+            "file:///C:/Users/user/notes.txt",
             "http://127.0.0.1/",
             "http://localhost/",
             "http://192.168.1.10/x",
@@ -203,17 +203,17 @@ class UrlSafetyTests(unittest.TestCase):
         )
 
     def test_the_browser_tool_refuses_a_local_file(self):
-        for url in ("file:///C:/Users/mostafa/notes.txt", "javascript:alert(1)"):
+        for url in ("file:///C:/Users/user/notes.txt", "javascript:alert(1)"):
             with self.assertRaises(webpage.UnsafeUrl):
                 webpage.check_browser_url(url)
-        out = actions.TOOLS["open_website"]["fn"](url="file:///C:/Users/mostafa/notes.txt")
+        out = actions.TOOLS["open_website"]["fn"](url="file:///C:/Users/user/notes.txt")
         self.assertIn("مش صفحة ويب عامة", out)
 
 
 class SummarizePageTests(unittest.TestCase):
     def test_a_file_url_is_refused_without_reading_the_file(self):
         out = actions.TOOLS["summarize_page"]["fn"](
-            url="file:///C:/Users/mostafa/notes.txt"
+            url="file:///C:/Users/user/notes.txt"
         )
         self.assertIn("مش صفحة ويب عامة", out)
 
@@ -236,7 +236,7 @@ class SummarizePageTests(unittest.TestCase):
     def test_a_refused_url_never_even_reaches_an_approval_prompt(self):
         """مفيش كارت موافقة على رابط ملف أو عنوان محلي: الرفض بيحصل قبل السؤال."""
         for url in (
-            "file:///C:/Users/mostafa/notes.txt",
+            "file:///C:/Users/user/notes.txt",
             "http://localhost:8765/state",
             "http://192.168.1.5/",
             "javascript:alert(1)",
