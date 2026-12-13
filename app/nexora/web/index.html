@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080f">
+<meta name="nexora-token" content="__NEXORA_TOKEN__">
+<title>نيكسورا</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="orb" aria-hidden="true"><span></span></div>
+      <div class="brand-text">
+        <h1>NEXORA</h1>
+        <p>مساعدك الشخصي</p>
+      </div>
+    </div>
+
+    <section class="side-block">
+      <h2 class="side-label">الموظفين</h2>
+      <nav class="roles" id="roles" aria-label="الموظفين"></nav>
+    </section>
+
+    <section class="side-block">
+      <h2 class="side-label">المزود والموديل</h2>
+      <label class="field">
+        <span>المزود</span>
+        <select id="provider" class="select"></select>
+      </label>
+      <label class="field">
+        <span>الموديل</span>
+        <select id="model" class="select"></select>
+      </label>
+      <p class="hint" id="provider-hint"></p>
+    </section>
+
+    <footer class="side-foot">
+      <div class="path" id="sandbox" dir="ltr"></div>
+      <div class="local">شغال على جهازك بس · 127.0.0.1</div>
+    </footer>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-head">
+      <button class="icon-btn menu" id="menu" type="button" aria-label="الموظفين">☰</button>
+      <div class="who">
+        <span class="who-badge" id="role-badge"></span>
+        <div class="who-text">
+          <strong id="role-name">نيكسورا</strong>
+          <small id="role-model"></small>
+        </div>
+      </div>
+      <button class="ghost" id="reset" type="button">محادثة جديدة</button>
+    </header>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="اكتب طلبك…"></textarea>
+      <button class="send" id="send" type="submit" aria-label="إرسال">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M20 12H7M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+
+    <button class="new-pill" id="new-pill" type="button" hidden>رسالة جديدة ↓</button>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
