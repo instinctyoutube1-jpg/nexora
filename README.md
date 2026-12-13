@@ -26,25 +26,9 @@
 
    لو كان عندك `.env` من النسخة القديمة، بدّل بادئة أسماء المفاتيح فيه للاسم الجديد `NEXORA_` (مثلًا `NEXORA_PROVIDER`، `NEXORA_TELEGRAM_TOKEN`).
 
-3. **توكن قراءة للريبو:** الريبو خاص (private)، فالجهاز محتاج توكن بسيط عشان ينزّل التحديث:
-   - افتح <https://github.com/settings/personal-access-tokens/new>
-   - الاسم: `Nexora updater` — مدة الصلاحية: سنة (أو أكتر).
-   - **Repository access:** Only select repositories ثم اختار `nexora`.
-   - **Permissions:** `Contents` = **Read-only**. مش محتاج أي صلاحية تانية.
-   - دوس **Generate token** وانسخ التوكن (بيظهر مرة واحدة).
+3. **شغّل البرنامج:** دوس على `app\run.bat`.
 
-4. **حط التوكن:** انسخ `config.example.json` وسمّيه `config.json`، وحط التوكن في `token`:
-   ```json
-   {
-     "owner": "instinctyoutube1-jpg",
-     "repo": "nexora",
-     "branch": "main",
-     "token": "github_pat_...",
-     "start": "app\\run.bat"
-   }
-   ```
-
-5. **شغّل البرنامج:** دوس على `app\run.bat`.
+مفيش توكن ولا خطوة زيادة: الريبو عام، والأباديتر بينزّل التحديث من غير أي مفتاح.
 
 ## التحديث بعد كده
 
@@ -61,7 +45,7 @@ C:\Nexora\update.bat
 
 خيارات: `update.bat -Check` يتأكد بس من غير تنزيل، و`update.bat -Force` ينزّل حتى لو نفس النسخة.
 
-**لو الريبو بقى عام (public) في أي وقت:** سيب `token` فاضي في `config.json` وكل حاجة هتشتغل من غير توكن.
+**لو الريبو بقى خاص (private) في أي وقت:** اعمل توكن قراءة (GitHub → Settings → Developer settings → Fine-grained tokens، صلاحية `Contents: Read-only` على الريبو ده بس)، وحطه في `config.json` في الخانة `token`. غير كده سيبها فاضية.
 
 ## بياناتك بتفضل زي ما هي
 
@@ -72,8 +56,8 @@ C:\Nexora\update.bat
 ## أمان
 
 - مفيش أي مفتاح أو توكن أو بيانات شخصية في الريبو. `config.json` و`app\.env` وبياناتك مستثنيين في `.gitignore`.
-- التوكن اللي بتعمله للقراءة بس على الريبو ده لوحده. لو ضاع، اعمله Revoke واعمل واحد جديد.
 - البرنامج بيفتح واجهته على جهازك بس (127.0.0.1).
+- المفاتيح اللي في `app\.env` عمرها ما بتتبعت لأي حد غير مزوّد الـ AI اللي انت مختاره.
 
 ## ملفات تانية
 
