@@ -1,0 +1,761 @@
+:root {
+  --bg: #05080f;
+  --bg-soft: #070d18;
+  --panel: rgba(12, 21, 36, 0.78);
+  --panel-solid: #0b1322;
+  --line: rgba(96, 156, 224, 0.16);
+  --line-strong: rgba(96, 156, 224, 0.32);
+  --text: #e9f2ff;
+  --muted: #8ea6c6;
+  --dim: #5f7a9c;
+  --accent: #38c9ff;
+  --accent-2: #2f7bff;
+  --good: #37e0a0;
+  --warn: #ffc65c;
+  --bad: #ff6b7a;
+  --radius: 18px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+  background:
+    radial-gradient(1100px 620px at 82% -10%, rgba(47, 123, 255, 0.18), transparent 62%),
+    radial-gradient(900px 520px at 8% 108%, rgba(56, 201, 255, 0.12), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120, 170, 230, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 230, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 60% 30%, #000 20%, transparent 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 5.9: الشل بيقفل على الشاشة بالظبط (fixed + inset) بدل 100dvh، عشان
+   أي شريط مهام أو تكبير في المتصفح ما يخلّيش آخر الشات تحت الشاشة. */
+.app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+}
+
+/* ---------------- sidebar ---------------- */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 12px;
+  background: linear-gradient(180deg, rgba(10, 18, 32, 0.92), rgba(6, 11, 20, 0.92));
+  border-inline-end: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px 6px;
+}
+
+.orb {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bdf0ff, #2fb8ff 42%, #1d5fd8 78%, #0a2a63);
+  box-shadow: 0 0 22px rgba(56, 201, 255, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+
+.orb span {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 201, 255, 0.55);
+  animation: pulse 2.8s ease-out infinite;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(0.86); opacity: 0.85; }
+  70%  { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #ffffff, #7fdcff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.side-block { display: flex; flex-direction: column; gap: 6px; }
+
+.side-label {
+  margin: 0 2px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.roles { display: flex; flex-direction: column; gap: 2px; }
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.role:hover { background: rgba(56, 201, 255, 0.07); border-color: var(--line); }
+.role:active { transform: scale(0.99); }
+
+.role.active {
+  background: linear-gradient(90deg, rgba(56, 201, 255, 0.18), rgba(47, 123, 255, 0.10));
+  border-color: var(--line-strong);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.role .name { flex: 1; }
+
+.badge {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--hue, 200) 92% 76%);
+  background: hsl(var(--hue, 200) 85% 55% / 0.14);
+  border: 1px solid hsl(var(--hue, 200) 85% 62% / 0.28);
+}
+
+.badge.big {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field > span { font-size: 11.5px; color: var(--muted); padding-inline-start: 3px; }
+
+.select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(8, 15, 27, 0.9);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 201, 255, 0.14); }
+.select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.hint {
+  margin: 0;
+  min-height: 14px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hint.warn { color: var(--warn); }
+
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
+.path {
+  font-size: 10.5px;
+  color: var(--muted);
+  word-break: break-all;
+  opacity: 0.8;
+}
+.local { font-size: 10.5px; color: rgba(142, 166, 198, 0.6); }
+
+/* ---------------- chat ---------------- */
+
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(5, 9, 16, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+.who { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.who-badge { display: flex; }
+.who-text { display: flex; flex-direction: column; min-width: 0; }
+.who-text strong { font-size: 14.5px; font-weight: 600; }
+.who-text small {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ghost {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.ghost:hover { color: var(--text); border-color: var(--line-strong); background: rgba(56, 201, 255, 0.06); }
+
+.icon-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.banner {
+  margin: 12px 22px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 198, 92, 0.35);
+  background: rgba(255, 198, 92, 0.08);
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* قائمة الرسائل هي المكان الوحيد اللي بيتحرّك (min-height: 0 عشان ما تزقّش
+   مربع الكتابة بره الشاشة)، و scroll-behavior هنا بيتغلب عليه بـ behavior
+   صريح وقت القفز للأسفل. */
+.messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 170, 230, 0.35) transparent;
+  padding: 24px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(760px, 82%);
+  animation: rise 0.18s ease-out;
+}
+
+@keyframes rise {
+  from { transform: translateY(6px); }
+  to   { transform: translateY(0); }
+}
+
+/* في RTL: flex-end = الشمال. رسايله هو على الشمال، ونيكسورا على اليمين. */
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.nexora { align-self: flex-start; align-items: flex-start; }
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.9;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.msg.user .bubble {
+  background: linear-gradient(135deg, #1b4f8f, #16386b);
+  border: 1px solid rgba(120, 190, 255, 0.28);
+  border-end-end-radius: 6px;
+  color: #eaf4ff;
+}
+
+.msg.nexora .bubble {
+  background: rgba(14, 24, 40, 0.92);
+  border: 1px solid var(--line);
+  border-end-start-radius: 6px;
+}
+
+.msg.nexora.error .bubble {
+  border-color: rgba(255, 107, 122, 0.45);
+  background: rgba(48, 14, 20, 0.55);
+  color: #ffd9de;
+}
+
+.bubble p { margin: 0; white-space: pre-wrap; }
+.bubble p + p { margin-top: 8px; }
+
+.msg time { font-size: 10px; color: rgba(142, 166, 198, 0.55); padding: 0 4px; }
+
+.results { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.results summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--accent);
+  list-style: none;
+  user-select: none;
+}
+.results summary::-webkit-details-marker { display: none; }
+.results summary::before { content: "▸ "; }
+.results[open] summary::before { content: "▾ "; }
+
+.results pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #b9cde6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------------- approval ---------------- */
+
+.approval {
+  align-self: stretch;
+  /* القايمة flex column: من غير ده الكارت بيضغط وبيقصّ حقوله. */
+  flex: 0 0 auto;
+  max-width: min(820px, 96%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 198, 92, 0.45);
+  background: linear-gradient(180deg, rgba(52, 38, 12, 0.55), rgba(20, 16, 8, 0.7));
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  animation: rise 0.2s ease-out;
+}
+
+.approval-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(255, 198, 92, 0.22);
+  color: var(--warn);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.approval pre {
+  margin: 0;
+  padding: 14px 16px;
+  max-height: 300px;
+  overflow: auto;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #ffe9c4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgba(255, 198, 92, 0.16);
+}
+
+.btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 11px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.1s, filter 0.15s, background 0.15s;
+}
+
+.btn:active { transform: scale(0.98); }
+.btn.ok { background: linear-gradient(135deg, #25c98d, #12a877); color: #04170f; }
+.btn.ok:hover { filter: brightness(1.08); }
+.btn.no {
+  background: transparent;
+  border-color: rgba(255, 107, 122, 0.5);
+  color: #ff9aa5;
+}
+.btn.no:hover { background: rgba(255, 107, 122, 0.12); }
+
+/* ---------------- typing ---------------- */
+
+.typing { display: flex; align-items: center; gap: 10px; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.35;
+  animation: blink 1.3s infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.18s; }
+.dots i:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+.stage { font-size: 11.5px; color: var(--muted); }
+
+/* ---------------- welcome ---------------- */
+
+.welcome {
+  margin: auto;
+  max-width: 520px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 10px;
+}
+
+.welcome .orb { width: 64px; height: 64px; }
+.welcome h2 { margin: 6px 0 0; font-size: 20px; font-weight: 600; }
+.welcome p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.chip {
+  border: 1px solid var(--line);
+  background: rgba(12, 21, 36, 0.7);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.chip:hover { color: var(--text); border-color: var(--line-strong); background: rgba(56, 201, 255, 0.08); }
+
+/* ---------------- composer ---------------- */
+
+.composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 22px 18px;
+  border-top: 1px solid var(--line);
+  background: rgba(5, 9, 16, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.composer textarea {
+  flex: 1;
+  resize: none;
+  max-height: 180px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(10, 18, 32, 0.92);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.composer textarea::placeholder { color: rgba(142, 166, 198, 0.55); }
+.composer textarea:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(56, 201, 255, 0.1); }
+
+.send {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  color: #04121c;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(47, 123, 255, 0.35);
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.send:hover { filter: brightness(1.08); }
+.send:active { transform: scale(0.96); }
+.send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* ---------------- toast + scrim ---------------- */
+
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 90px;
+  margin: auto;
+  width: fit-content;
+  max-width: 80vw;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(48, 14, 20, 0.95);
+  border: 1px solid rgba(255, 107, 122, 0.45);
+  color: #ffd9de;
+  font-size: 12.5px;
+  z-index: 30;
+  box-shadow: var(--shadow);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 15;
+}
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 880px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 286px;
+    z-index: 20;
+    /* LTR: ملزوق شمال، فبيتخبّى بره الشمال. RTL: ملزوق يمين، فبيتخبّى بره اليمين
+       (مش فوق الشات). والقايمة المخبّية مش بتاخد فوكس بالكيبورد. */
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+    box-shadow: var(--shadow);
+  }
+  [dir="rtl"] .sidebar { transform: translateX(100%); }
+  .app.nav-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s;
+  }
+  .icon-btn.menu { display: grid; place-items: center; }
+  .messages { padding: 18px 14px 8px; }
+  .chat-head { padding: 12px 14px; }
+  .composer { padding: 10px 14px 14px; }
+  .msg { max-width: 92%; }
+  .banner { margin: 10px 14px 0; }
+}
+
+/* سكرول نضيف */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(96, 156, 224, 0.22);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(96, 156, 224, 0.38); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------------- الصوت الإيطالي (5.2) ---------------- */
+
+.audio {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audio-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.audio audio {
+  width: 100%;
+  min-width: 220px;
+  height: 40px;
+  border-radius: 10px;
+  display: block;
+}
+
+/* ---------------- سطر النظام (إعدادات اتقرت / ملف وصل) ---------------- */
+
+.msg.system {
+  align-self: center;
+  align-items: center;
+  max-width: min(680px, 92%);
+}
+
+.msg.system .note {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(12, 20, 34, 0.75);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.85;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* حقول الموافقة المنظّمة (5.10): المسار والبصمتين والفرق كامل. */
+.approval-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 4px;
+  border-top: 1px solid rgba(56, 201, 255, 0.16);
+}
+
+.approval-field {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.approval-field-name {
+  color: var(--muted);
+  min-width: 96px;
+  flex-shrink: 0;
+}
+
+.approval-field-value {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.approval-diff {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 10px;
+  background: rgba(4, 12, 20, 0.72);
+  border: 1px solid rgba(56, 201, 255, 0.14);
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- «رسالة جديدة» ----------------
+   بيظهر بس لما يكون قارئ فوق وقدّامه رسالة جديدة، ومش بيسحب الشاشة غصب عنه. */
+.new-pill {
+  position: absolute;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 156, 224, 0.75);
+  background: #16243a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  animation: pill-in 160ms ease-out;
+}
+
+.new-pill:hover { background: rgba(28, 52, 86, 0.98); }
+
+@keyframes pill-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 5.9: شريط السكرول يبان (كان مخفي فمكانش واضح إن فيه كلام تحت). */
+.messages::-webkit-scrollbar { width: 10px; }
+.messages::-webkit-scrollbar-track { background: transparent; }
+.messages::-webkit-scrollbar-thumb {
+  background: rgba(120, 170, 230, 0.3);
+  border-radius: 8px;
+}
+.messages::-webkit-scrollbar-thumb:hover { background: rgba(120, 170, 230, 0.5); }
+
+/* فقرات الرد */
+.bubble p + p { margin-top: 9px; }
