@@ -1,0 +1,14 @@
+{
+  "note": "بصمات SHA-256 للنسخ المنشورة. الأباديتر بيقارن بيها الملف اللي نزّل قبل أي تسطيب، وبيرفض يثبت لو مش مطابقة.",
+  "generated": "2026-12-14",
+  "versions": [
+    {
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "file": "nexora-1.0.1.zip",
+      "url": "https://codeload.github.com/instinctyoutube1-jpg/nexora/zip/refs/tags/v1.0.1",
+      "sha256": "72aff11a7aced47c089efbe2e9e4294c2c739d4f460e30ffee219531ac207dc5",
+      "bytes": 232117
+    }
+  ]
+}
