@@ -1,15 +1,17 @@
 ﻿<#
   Nexora updater
   ==============
-  بيقارن النسخة اللي عندك (version.json) بالنسخة اللي على GitHub.
-  لو فيه أحدث: بينزّل النسخة الجديدة، بيستبدل app/، بيسيب بياناتك زي ما هي،
-  وبيشغّل البرنامج. مش محتاج git على الجهاز.
+  بيقارن النسخة اللي عندك (version.json) بالنسخة اللي على GitHub، ولو فيه أحدث
+  بيتأكد من بصمة الملف (SHA-256) قبل أي تسطيب، وبعد كده بيستبدل app/ ويسيب
+  بياناتك زي ما هي، وبيشغّل البرنامج. مش محتاج git على الجهاز.
 
   التشغيل: دوس على update.bat
   أو:      powershell -NoProfile -ExecutionPolicy Bypass -File update.ps1
 
   خيارات:  -Check   يتأكد بس من غير ما ينزّل حاجة
            -Force   ينزّل حتى لو نفس النسخة
+
+  قاعدة واحدة: لو مقدرناش نتأكد من بصمة الملف، مفيش تسطيب. بيوقف ويقول السبب.
 #>
 [CmdletBinding()]
 param(
@@ -35,6 +37,13 @@ function Write-Log {
 function Read-JsonFile {
     param([string]$Path)
     return (Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+function Stop-WithMessage {
+    param([string]$Message)
+    Write-Log $Message 'ERROR'
+    Write-Log 'مش هسطّب أي حاجة. البرنامج اللي عندك زي ما هو.' 'ERROR'
+    exit 1
 }
 
 # بياناتك: مبتتمسحش ولا بتتبدّل مع أي تحديث
@@ -79,6 +88,8 @@ $Headers = @{
 if ($Token) { $Headers['Authorization'] = "Bearer $Token" }
 
 $ApiBase = "https://api.github.com/repos/$Owner/$Repo"
+# البصمة بتتقرا من مكان مختلف عن مكان الملف نفسه (raw بدل codeload)
+$RawBase = "https://raw.githubusercontent.com/$Owner/$Repo/$Branch"
 
 # ---------- 2) النسخة اللي عندك ----------
 $LocalVersion = '0.0.0'
@@ -124,38 +135,75 @@ if ($Check) {
     exit 0
 }
 
-# ---------- 4) تنزيل النسخة الجديدة ----------
+# ---------- 4) البصمة المعلنة (من مصدر منفصل عن الملف) ----------
+Write-Log 'بجيب بصمة النسخة (SHA-256)...'
+$Entry = $null
+try {
+    $checksums = Invoke-RestMethod -Uri "$RawBase/checksums.json" -Headers @{ 'User-Agent' = 'Nexora-Updater' } -UseBasicParsing -TimeoutSec 30
+    $Entry = $checksums.$RemoteVersion
+} catch {
+    Stop-WithMessage "مقدرتش أجيب ملف البصمات (checksums.json): $($_.Exception.Message). من غير البصمة مش هسطّب أي حاجة."
+}
+
+if (-not $Entry) {
+    Stop-WithMessage "مفيش بصمة معلنة للنسخة $RemoteVersion في checksums.json. من غير البصمة مش هسطّب أي حاجة."
+}
+
+$ZipUrl    = "$($Entry.url)".Trim()
+$WantHash  = "$($Entry.sha256)".Trim().ToLower()
+$ZipName   = "$($Entry.file)".Trim()
+if (-not $ZipUrl -or -not $WantHash) {
+    Stop-WithMessage "البصمة المعلنة للنسخة $RemoteVersion ناقصة (url أو sha256 فاضي)."
+}
+if ($ZipUrl -notmatch '^https://') {
+    Stop-WithMessage "رابط النسخة في checksums.json مش https: $ZipUrl"
+}
+Write-Log "البصمة المعلنة: $WantHash"
+Write-Log "هتنزّل من: $ZipUrl"
+
+# ---------- 5) تنزيل النسخة الجديدة ----------
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("nexora-update-" + [guid]::NewGuid().ToString('N'))
 $ZipPath  = Join-Path $TempRoot 'release.zip'
 New-Item -ItemType Directory -Path $TempRoot -Force | Out-Null
 
 Write-Log "بنزّل النسخة $RemoteVersion..."
 try {
-    Invoke-WebRequest -Uri "$ApiBase/zipball/$Branch" -Headers $Headers -OutFile $ZipPath -UseBasicParsing -TimeoutSec 300
+    Invoke-WebRequest -Uri $ZipUrl -Headers $Headers -OutFile $ZipPath -UseBasicParsing -TimeoutSec 300
 } catch {
-    Write-Log "التنزيل فشل: $($_.Exception.Message)" 'ERROR'
-    if (-not $Token) { Write-Log 'لو الريبو خاص (private) لازم تحط التوكن في config.json.' 'WARN' }
     Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
-    exit 1
+    Stop-WithMessage "التنزيل فشل: $($_.Exception.Message)"
 }
 
+# ---------- 6) التحقق من البصمة قبل أي تسطيب ----------
+$GotHash = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLower()
+if ($GotHash -ne $WantHash) {
+    Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
+    Stop-WithMessage "الملف اللي نزل مش مطابق للبصمة المعلنة. اللي نزل: $GotHash — والمعلن: $WantHash. ممكن يكون التنزيل اتغيّر في السكة أو النسخة على GitHub اتغيّرت بعد ما اتنشرت."
+}
+Write-Log 'البصمة مطابقة. الملف هو هو اللي اتنشر.'
+
+# ---------- 7) فك الضغط وفحص المحتوى ----------
 $ExtractDir = Join-Path $TempRoot 'x'
 try {
     Expand-Archive -LiteralPath $ZipPath -DestinationPath $ExtractDir -Force
 } catch {
-    Write-Log "فك الضغط فشل: $($_.Exception.Message)" 'ERROR'
     Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
-    exit 1
+    Stop-WithMessage "فك الضغط فشل: $($_.Exception.Message)"
 }
 
 $Src = (Get-ChildItem -LiteralPath $ExtractDir -Directory | Select-Object -First 1).FullName
 if (-not $Src -or -not (Test-Path -LiteralPath (Join-Path $Src 'app'))) {
-    Write-Log 'النسخة اللي نزلت مش شكلها صح (مفيش فولدر app). مش هلمس حاجة.' 'ERROR'
     Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
-    exit 1
+    Stop-WithMessage 'النسخة اللي نزلت مش شكلها صح (مفيش فولدر app). مش هلمس حاجة.'
+}
+$SrcVersion = ''
+try { $SrcVersion = "$((Read-JsonFile (Join-Path $Src 'version.json')).version)".Trim() } catch { }
+if ($SrcVersion -ne $RemoteVersion) {
+    Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
+    Stop-WithMessage "النسخة اللي جوه الملف ($SrcVersion) مش هي اللي معلنة على GitHub ($RemoteVersion). مش هلمس حاجة."
 }
 
-# ---------- 5) نسخة احتياطية ----------
+# ---------- 8) نسخة احتياطية ----------
 $AppDir     = Join-Path $Root 'app'
 $BackupRoot = Join-Path $Root 'backups'
 New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null
@@ -166,7 +214,7 @@ if (Test-Path -LiteralPath $AppDir) {
     Copy-Item -LiteralPath $AppDir -Destination $backup -Recurse -Force
 }
 
-# ---------- 6) استبدال app/ مع الحفاظ على بياناتك ----------
+# ---------- 9) استبدال app/ مع الحفاظ على بياناتك ----------
 $KeepDir = Join-Path $TempRoot 'keep'
 New-Item -ItemType Directory -Path $KeepDir -Force | Out-Null
 foreach ($name in $KeepNames) {
@@ -187,7 +235,7 @@ foreach ($name in $KeepNames) {
     }
 }
 
-# ---------- 7) ملفات المعرفة (بتتضاف، ومبتتمسحش حاجة من عندك) ----------
+# ---------- 10) ملفات المعرفة (بتتضاف، ومبتتمسحش حاجة من عندك) ----------
 $SrcKnowledge = Join-Path $Src 'knowledge'
 if (Test-Path -LiteralPath $SrcKnowledge) {
     $DstKnowledge = Join-Path $Root 'knowledge'
@@ -195,7 +243,7 @@ if (Test-Path -LiteralPath $SrcKnowledge) {
     Copy-Item -Path (Join-Path $SrcKnowledge '*') -Destination $DstKnowledge -Recurse -Force
 }
 
-# ---------- 8) ملفات الجذر ----------
+# ---------- 11) ملفات الجذر ----------
 foreach ($name in $RootFiles) {
     $from = Join-Path $Src $name
     if (Test-Path -LiteralPath $from) {
@@ -203,7 +251,7 @@ foreach ($name in $RootFiles) {
     }
 }
 
-# ---------- 9) تنضيف النسخ الاحتياطية القديمة (بنسيب آخر ٣) ----------
+# ---------- 12) تنضيف النسخ الاحتياطية القديمة (بنسيب آخر ٣) ----------
 try {
     Get-ChildItem -LiteralPath $BackupRoot -Directory |
         Sort-Object LastWriteTime -Descending |
@@ -214,7 +262,7 @@ try {
 Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
 Write-Log "خلصت: بقت النسخة $RemoteVersion"
 
-# ---------- 10) تشغيل البرنامج ----------
+# ---------- 13) تشغيل البرنامج ----------
 if ($StartCommand) {
     $target = Join-Path $Root $StartCommand
     if (Test-Path -LiteralPath $target) {
