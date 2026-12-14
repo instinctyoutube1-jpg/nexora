@@ -140,7 +140,7 @@ Write-Log 'بجيب بصمة النسخة (SHA-256)...'
 $Entry = $null
 try {
     $checksums = Invoke-RestMethod -Uri "$RawBase/checksums.json" -Headers @{ 'User-Agent' = 'Nexora-Updater' } -UseBasicParsing -TimeoutSec 30
-    $Entry = $checksums.$RemoteVersion
+    $Entry = $checksums.versions | Where-Object { "$($_.version)" -eq $RemoteVersion } | Select-Object -First 1
 } catch {
     Stop-WithMessage "مقدرتش أجيب ملف البصمات (checksums.json): $($_.Exception.Message). من غير البصمة مش هسطّب أي حاجة."
 }
